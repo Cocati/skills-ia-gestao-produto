@@ -29,8 +29,9 @@ O registro guarda só metadados do uso: que tarefa, que nível, quem revisou, qu
 | nivel_usado | sim | 0, 1, 2 ou 3 |
 | nivel_recomendado | não | 0 a 3, se a skill de delegação foi usada |
 | revisor | sim | quem revisou (papel, não nome, se o registro for compartilhado) |
-| correcoes | sim | nenhuma, poucas, muitas |
-| erro_depois | sim | não, ou sim com uma frase |
+| correcoes | sim | nenhuma (aceito na primeira), poucas, muitas |
+| erro_depois | sim | não, ou sim com uma frase; vale para erro encontrado depois da versão aprovada |
+| erro_encontrado_por | se houve erro depois | revisor, equipe, ferramenta, liderança, cliente (inclui usuário do produto) |
 | tempo_com_ia_min | não | minutos até a versão aprovada |
 | tempo_sem_ia_min | não | estimativa do gestor, em minutos |
 | dados_sensiveis | não | não, anonimizado, sim |
@@ -40,11 +41,11 @@ O registro guarda só metadados do uso: que tarefa, que nível, quem revisou, qu
 ### Procedimento
 
 1. Preencher o que já se sabe pela conversa (por exemplo, a tarefa e o nível, se outra skill acabou de ser usada).
-2. Perguntar, de uma vez, só os campos obrigatórios que faltam. Se o gestor não responder, gravar "não informado".
+2. Perguntar, de uma vez, só os campos obrigatórios que faltam. Se erro_depois for sim, perguntar também quem encontrou o erro. Se o gestor não responder, gravar "não informado".
 3. Se houver um arquivo de registro acessível, acrescentar a linha ao final, sem alterar as linhas anteriores. Se não houver, criar `registro_uso_ia.csv` com este cabeçalho, ou entregar a linha pronta para colar:
 
 ```
-data,tarefa,categoria,nivel_usado,nivel_recomendado,revisor,correcoes,erro_depois,tempo_com_ia_min,tempo_sem_ia_min,dados_sensiveis,skill,obs
+data,tarefa,categoria,nivel_usado,nivel_recomendado,revisor,correcoes,erro_depois,erro_encontrado_por,tempo_com_ia_min,tempo_sem_ia_min,dados_sensiveis,skill,obs
 ```
 
 4. Confirmar em uma linha o que foi gravado e onde.
@@ -58,13 +59,14 @@ Se nivel_usado for maior que nivel_recomendado, registrar sem julgar e mencionar
 1. Ler o registro do período pedido. Fazer as contas com código ou planilha, não de cabeça.
 2. Mostrar:
    - número de usos por categoria e por nível;
-   - por categoria: proporção de usos com "muitas" correções e número de erros depois;
+   - por categoria: proporção de usos com "muitas" correções, número de erros depois e quem os encontrou;
    - tempo com IA e tempo estimado sem IA, só onde os dois foram preenchidos, com o número de registros usados;
    - usos com dados sensíveis não anonimizados;
    - usos acima do nível recomendado.
 3. Propor revisão de nível por categoria, com estas regras:
    - **Subir um nível pode ser considerado** se houver pelo menos 5 usos no período, nenhum erro depois e "muitas" correções em no máximo 1 deles.
-   - **Descer um nível** se houver qualquer erro depois que chegou a cliente, liderança ou produção, ou se "muitas" correções aparecerem em metade dos usos ou mais.
+   - **Descer um nível** se houver qualquer erro depois encontrado por cliente ou liderança, ou se "muitas" correções aparecerem em metade dos usos ou mais. Erros depois encontrados pelo revisor, pela equipe ou por ferramenta não descem o nível sozinhos, mas impedem subir.
+   - Se erro_encontrado_por estiver vazio num erro depois, tratar como encontrado por cliente ou liderança e dizer isso no resumo.
    - **Manter** nos demais casos, ou quando houver menos de 5 usos.
    - Nenhuma categoria de decisão (priorização) sobe acima do nível 1.
 4. Listar o que o registro não permite concluir: campos pouco preenchidos, poucos usos, categorias sem dados.
@@ -72,7 +74,7 @@ Se nivel_usado for maior que nivel_recomendado, registrar sem julgar e mencionar
 ### Saída do resumo
 
 1. Período e número de registros.
-2. Tabela por categoria: usos, nível mais usado, % com muitas correções, erros depois, proposta (subir, manter, descer) e motivo.
+2. Tabela por categoria: usos, nível mais usado, % com muitas correções, erros depois (com quem encontrou), proposta (subir, manter, descer) e motivo.
 3. Tempo: só com os registros completos, e marcado como estimativa do gestor.
 4. Alertas: dados sensíveis, usos acima do nível recomendado.
 5. Limites do registro.
@@ -92,7 +94,7 @@ A proposta de nível é uma sugestão. A decisão é do gestor e, se o uso for d
 Linha registrada:
 
 ```
-2026-12-18,Resumo da reunião de refinamento,rotina,3,3,PM,poucas,não,10,30,não,,
+2026-12-18,Resumo da reunião de refinamento,rotina,3,3,PM,poucas,não,,10,30,não,,
 ```
 
 Resumo de um mês, categoria comunicação: 8 usos, nível 2, 1 com muitas correções, nenhum erro depois. Proposta: subir um nível pode ser considerado; antes, conferir se a equipe aceita.
